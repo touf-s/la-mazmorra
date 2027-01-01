@@ -80,14 +80,19 @@ jobs:
             EXTRA_ARGS="$EXTRA_ARGS --force"
           fi
           python tts/generate_audio.py --voice gandalf --from-json build/ci_content.json $EXTRA_ARGS
+          if [ ! -f "audio/lines/gandalf/madrid_intro.mp3" ] || [ "${{ inputs.force }}" = "true" ]; then
+            python tts/generate_audio.py --voice gandalf \
+              --text "Hace un sol increíble en Madrid. Baja por la boca del metro para empezar tu aventura." \
+              --out audio/lines/gandalf/madrid_intro.mp3
+          fi
 
       - name: Commit rebuilt game and generated MP3s
         run: |
-          if [ -n "$(git status --porcelain game/index.html audio/stories/)" ]; then
+          if [ -n "$(git status --porcelain game/index.html audio/stories/ audio/lines/)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add game/index.html audio/stories/
-            git commit -m "build: update game/index.html and Gandalf story audio [skip ci]"
+            git add game/index.html audio/stories/ audio/lines/
+            git commit -m "build: update game/index.html and Gandalf audio [skip ci]"
             git push
           else
             echo "No new or changed build/audio files to commit."

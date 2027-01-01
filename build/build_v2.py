@@ -398,9 +398,19 @@ const rooms=[
   {{name:"La sala del trono",foe:{{n:"EL REY DE LA MAZMORRA",hp:8,spr:"boss",pool:()=>verbs.concat(connect,dailyQuiz()),boss:true}}}}
 ];
 
-let weak={{}},xp=0,log=[],read="";
-try{{const s=JSON.parse(localStorage.getItem("mazmorra")||"{{}}");weak=s.weak||{{}};xp=s.xp||0;log=s.log||[];read=s.read||""}}catch(e){{}}
-const save=()=>{{try{{localStorage.setItem("mazmorra",JSON.stringify({{weak,xp,log,read}}))}}catch(e){{}}}};
+let weak={{}},xp=0,log=[],read="",streak=0,lastDay="";
+try{{const s=JSON.parse(localStorage.getItem("mazmorra")||"{{}}");weak=s.weak||{{}};xp=s.xp||0;log=s.log||[];read=s.read||"";streak=s.streak||0;lastDay=s.lastDay||""}}catch(e){{}}
+const save=()=>{{try{{localStorage.setItem("mazmorra",JSON.stringify({{weak,xp,log,read,streak,lastDay}}))}}catch(e){{}}}};
+const yesterday=()=>new Date(Date.now()-864e5).toLocaleDateString("sv");
+const curStreak=()=>(lastDay===today()||lastDay===yesterday())?streak:0;
+const bumpStreak=()=>{{
+  const td=today();
+  if(lastDay===td)return;
+  streak=(lastDay===yesterday())?(streak+1):1;
+  lastDay=td;
+  save();
+}};
+const MADRID_INTRO="Hace un sol increíble en Madrid. Baja por la boca del metro para empezar tu aventura.";
 const MAX_HP=4;
 let S,mode,hero,foeHp,cur,move,used={{}},roomUsed={{}},onNext,lastEs="",curStoryPlain="",curStoryIdx=0,curAudio=null,activePeekKey="",activePeekStep=0;
 let fx={{shake:0,lunge:0,hit:0,fade:1,parts:[],text:[]}};
@@ -448,10 +458,10 @@ function stopAudio(){{
 function storyAudioUrl(idx){{
   return "../audio/stories/gandalf/day_"+String((idx|0)+1).padStart(2,"0")+".mp3";
 }}
-function playStoryAudio(rate=0.78){{
+function playAudioFile(url,fallbackText,rate=0.95,opts={{}}){{
   stopAudio();
-  if(!curStoryPlain)return false;
-  const a=new Audio(storyAudioUrl(curStoryIdx));
+  if(!fallbackText)return false;
+  const a=new Audio(url);
   a.playbackRate=rate<=0.6?0.72:1.0;
   if("preservesPitch" in a)a.preservesPitch=true;
   if("webkitPreservesPitch" in a)a.webkitPreservesPitch=true;
@@ -460,15 +470,18 @@ function playStoryAudio(rate=0.78){{
   const fallback=()=>{{
     if(curAudio!==a)return;
     curAudio=null;
-    setStoryStatus("browser voice");
-    speakText(curStoryPlain,rate,{{pitch:0.5,wizard:true}});
+    if(opts.status)setStoryStatus("browser voice");
+    speakText(fallbackText,rate,opts);
   }};
-  a.onplaying=()=>{{if(curAudio===a)setStoryStatus("🎙 Gandalf")}};
+  if(opts.status)a.onplaying=()=>{{if(curAudio===a)setStoryStatus("🎙 Gandalf")}};
   a.onended=()=>{{if(curAudio===a)curAudio=null}};
   a.onerror=fallback;
   const p=a.play();
   if(p&&typeof p.catch==="function")p.catch(fallback);
   return true;
+}}
+function playStoryAudio(rate=0.78){{
+  return playAudioFile(storyAudioUrl(curStoryIdx),curStoryPlain,rate,{{pitch:0.5,wizard:true,status:true}});
 }}
 function speakText(txt,rate=0.95,opts={{}}){{
   stopAudio();
@@ -491,8 +504,8 @@ $("st-voice").onchange=e=>{{
 function enter(n){{
   S.room=n;const r=rooms[n];
   hero={{x:2,y:r.street?7:5,dx:0,dy:0,t:0}};fx.fade=1;fx.parts=[];mode="walk";
-  setBanterBtn(r.street?"Hace un sol increíble en Madrid. Baja por la boca del metro para empezar tu aventura.":"");
-  say(r.street?"«Hace un sol increíble en Madrid. Baja por la boca del metro para empezar tu aventura.» (Walk right into the Metro stairs!)":r.npc?(read===today()?"Today's words are done. The door is open. Talk to Gandalf to reread the story & log.":"Gandalf is waiting down in the station. Walk up to him for today's story & words."):S.done[n]?"The room is quiet. Go east.":r.foe.boss?"El Rey de la Mazmorra blocks the way. Walk up to him (or inspect the note at top-left).":"Walk up to the monster — or read the glowing note on the floor first!");
+  setBanterBtn(r.street?MADRID_INTRO:"");
+  say(r.street?"«"+MADRID_INTRO+"» (Walk right into the Metro stairs!)":r.npc?(read===today()?"Today's words are done. The door is open. Talk to Gandalf to reread the story & log.":"Gandalf is waiting down in the station. Walk up to him for today's story & words."):S.done[n]?"The room is quiet. Go east.":r.foe.boss?"El Rey de la Mazmorra blocks the way. Walk up to him (or inspect the note at top-left).":"Walk up to the monster — or read the glowing note on the floor first!");
   hideConj();hideTense();ui();hud();
 }}
 function say(m,q=""){{$("msg").textContent=m;$("q").textContent=q}}
@@ -508,7 +521,8 @@ function ui(){{
 function hud(){{
   $("hearts").textContent="♥".repeat(Math.floor(S.hp))+(S.hp%1?"½":"")+(S.shield?" 🛡":"");
   $("where").textContent=(S.room+1)+"/"+rooms.length+" · "+rooms[S.room].name;
-  $("xp").textContent="XP "+xp;
+  const st=curStreak();
+  $("xp").textContent=(st>0?"🔥 "+st+" · ":"")+"XP "+xp;
 }}
 function pause(m,fn,es=""){{hideConj();hideTense();mode="next";say(m);setBanterBtn(es);onNext=fn;ui();$("nx").focus()}}
 function pick(pool,key="global",strict=false){{
@@ -693,21 +707,24 @@ function showDay(n){{
     }});
     t.append(h,tb);
   }});
-  const ch=document.createElement("h2");ch.textContent="Conectores ("+CONNECTOR_LOG.length+")";
+  const cd=document.createElement("details");cd.className="log-fold";
+  const cs=document.createElement("summary");cs.textContent="Conectores ("+CONNECTOR_LOG.length+")";
   const ctb=document.createElement("table");
   [["Conector","Ejemplo","English"]].concat(CONNECTOR_LOG).forEach((r,i)=>{{
     const tr=ctb.insertRow();r.forEach(c=>{{const e=document.createElement(i?"td":"th");e.textContent=c;tr.append(e)}})
   }});
-  t.append(ch,ctb);
-  const th=document.createElement("h2");th.textContent="Tiempos verbales";
-  t.append(th);
+  cd.append(cs,ctb);t.append(cd);
+  const td=document.createElement("details");td.className="log-fold";
+  const ts=document.createElement("summary");ts.textContent="Tiempos verbales";
+  td.append(ts);
   TENSES.forEach(tn=>{{
     const div=document.createElement("div");div.className="tense-card";
     const st=document.createElement("strong");st.textContent=tn+": ";
     const sp=document.createElement("span");sp.textContent=TENSE_INFO[tn].desc;
     const em=document.createElement("em");em.textContent=TENSE_INFO[tn].ex;
-    div.append(st,sp,em);t.append(div);
+    div.append(st,sp,em);td.append(div);
   }});
+  t.append(td);
 }}
 function openLog(){{
   if(!log.includes(today())){{log.push(today());save()}}
@@ -880,7 +897,10 @@ $("a").onblur=()=>setTimeout(()=>{{if(document.activeElement!==$("a"))document.b
 $("nx").onclick=()=>onNext();
 $("mA").onclick=()=>choose("A");$("mL").onclick=()=>choose("L");
 $("rep").onclick=()=>speak(.95);
-$("banter-btn").onclick=()=>speakText(lastEs,0.92);
+$("banter-btn").onclick=()=>{{
+  if(lastEs===MADRID_INTRO)return playAudioFile("../audio/lines/gandalf/madrid_intro.mp3",lastEs,0.92);
+  return speakText(lastEs,0.92);
+}};
 $("slow").onclick=()=>{{if(S.hour>0){{S.hour--;$("slow").textContent="Hourglass ("+S.hour+")";speak(.55)}}}};
 $("conj-close").onclick=hideConj;
 $("tense-close").onclick=hideTense;
