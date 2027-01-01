@@ -72,6 +72,15 @@
       "hash": "9a2fe7d71b5924a1",
       "chars": 667,
       "duration_s": 43.81
+    },
+    "single": {
+      "file": "madrid_intro.mp3",
+      "voice": "gandalf",
+      "language": "es",
+      "model": "tts_models/multilingual/multi-dataset/xtts_v2",
+      "hash": "43f71c56fb7b6d39",
+      "chars": 85,
+      "duration_s": 7.84
     }
   }
 }
