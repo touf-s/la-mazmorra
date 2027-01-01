@@ -9,6 +9,69 @@
       "hash": "695645914e8de233",
       "chars": 644,
       "duration_s": 49.94
+    },
+    "day_02": {
+      "file": "day_02.mp3",
+      "voice": "gandalf",
+      "language": "es",
+      "model": "tts_models/multilingual/multi-dataset/xtts_v2",
+      "hash": "d6e7015587ddfcce",
+      "chars": 690,
+      "duration_s": 45.54
+    },
+    "day_03": {
+      "file": "day_03.mp3",
+      "voice": "gandalf",
+      "language": "es",
+      "model": "tts_models/multilingual/multi-dataset/xtts_v2",
+      "hash": "c51c71f07e3a2cfe",
+      "chars": 642,
+      "duration_s": 45.26
+    },
+    "day_04": {
+      "file": "day_04.mp3",
+      "voice": "gandalf",
+      "language": "es",
+      "model": "tts_models/multilingual/multi-dataset/xtts_v2",
+      "hash": "d6fde0615e68dd50",
+      "chars": 681,
+      "duration_s": 44.98
+    },
+    "day_05": {
+      "file": "day_05.mp3",
+      "voice": "gandalf",
+      "language": "es",
+      "model": "tts_models/multilingual/multi-dataset/xtts_v2",
+      "hash": "112255361824f767",
+      "chars": 590,
+      "duration_s": 37.03
+    },
+    "day_06": {
+      "file": "day_06.mp3",
+      "voice": "gandalf",
+      "language": "es",
+      "model": "tts_models/multilingual/multi-dataset/xtts_v2",
+      "hash": "b25781592658f78a",
+      "chars": 639,
+      "duration_s": 40.91
+    },
+    "day_07": {
+      "file": "day_07.mp3",
+      "voice": "gandalf",
+      "language": "es",
+      "model": "tts_models/multilingual/multi-dataset/xtts_v2",
+      "hash": "8dcf021784c15b16",
+      "chars": 742,
+      "duration_s": 57.98
+    },
+    "day_08": {
+      "file": "day_08.mp3",
+      "voice": "gandalf",
+      "language": "es",
+      "model": "tts_models/multilingual/multi-dataset/xtts_v2",
+      "hash": "ceb2eb83f0f9bcaa",
+      "chars": 667,
+      "duration_s": 42.42
     }
   }
 }
