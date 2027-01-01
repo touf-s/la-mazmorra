@@ -124,9 +124,25 @@ def extract_stories_from_json(json_path: Path) -> List[str]:
     return stories
 
 
-def content_hash(model: str, voice_id: str, language: str, plain_text: str) -> str:
+def file_sha256(path: Path) -> str:
+    if not path.exists():
+        return ""
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()[:16]
+
+
+def content_hash(model: str, voice_id: str, language: str, plain_text: str, ref_hash: str = "") -> str:
     payload = json.dumps(
-        {"model": model, "voice": voice_id, "language": language, "text": plain_text},
+        {
+            "model": model,
+            "voice": voice_id,
+            "language": language,
+            "ref_hash": ref_hash,
+            "text": plain_text,
+        },
         ensure_ascii=False,
         sort_keys=True,
     )
@@ -352,11 +368,14 @@ def main() -> int:
         print("No jobs selected.")
         return 0
 
+    ref_src = Path(cfg.get("source_mp3") or cfg["reference_audio"])
+    ref_hash = file_sha256(ref_src)
+
     if args.dry_run:
-        print(f"DRY RUN — voice={args.voice} ({cfg['name']}), language={language}, model={args.model}")
+        print(f"DRY RUN — voice={args.voice} ({cfg['name']}), language={language}, model={args.model}, ref_hash={ref_hash}")
         print(f"Output dir: {out_dir}")
         for key, plain, out_path in jobs:
-            h = content_hash(args.model, args.voice, language, plain)
+            h = content_hash(args.model, args.voice, language, plain, ref_hash=ref_hash)
             chunks = split_sentences(plain)
             cached = manifest["items"].get(key, {}).get("hash") == h and out_path.exists()
             status = "SKIP (cached)" if (cached and not args.force) else "GENERATE"
@@ -371,7 +390,7 @@ def main() -> int:
     skipped = 0
 
     for key, plain, out_path in jobs:
-        h = content_hash(args.model, args.voice, language, plain)
+        h = content_hash(args.model, args.voice, language, plain, ref_hash=ref_hash)
         entry = manifest["items"].get(key)
         if not args.force and entry and entry.get("hash") == h and out_path.exists():
             print(f"[{key}] Skipped (up-to-date): {out_path}")
