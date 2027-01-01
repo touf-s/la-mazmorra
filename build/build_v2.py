@@ -141,9 +141,8 @@ button{{-webkit-tap-highlight-color:transparent}}
   <h2>Historia del día (Gandalf)</h2>
   <div class="row">
     <button id="st-play" type="button">🔊 Escuchar</button>
-    <button id="st-slow" type="button">🐢 Lento</button>
     <button id="st-stop" type="button">■ Stop</button>
-    <select id="st-voice" aria-label="Gandalf voice"></select><span id="st-status" style="font-size:16px;opacity:.78;margin-left:4px"></span>
+    <span id="st-status" style="font-size:16px;opacity:.78;margin-left:4px;align-self:center"></span>
   </div>
   <div id="story-box"></div>
   <div id="story-peek" hidden></div>
@@ -417,8 +416,6 @@ let fx={{shake:0,lunge:0,hit:0,fade:1,parts:[],text:[]}};
 function fresh(){{S={{room:0,hp:MAX_HP,lan:5,hour:3,shield:1,done:{{}},chest:{{}},notes:{{}}}};roomUsed={{}};ensureDailyDeck(true);enter(0)}}
 function setBanterBtn(es){{lastEs=es||"";$("banter-btn").hidden=!lastEs}}
 const MALE_ES=/(pablo|jorge|diego|carlos|alvaro|álvaro|raul|raúl|juan|enrique|miguel|mateo|manuel|antonio|alejandro|pedro|sergio|andres|andrés|hombre|male|reed|grandpa|rocko|eddy)/i;
-let savedVoice="";
-try{{savedVoice=localStorage.getItem("mazmorra_voice")||""}}catch(e){{}}
 function esVoices(){{
   const y=window.speechSynthesis;if(!y)return[];
   return y.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("es"));
@@ -430,24 +427,9 @@ function rankVoice(v){{
   if(v.localService)s+=2;
   return s;
 }}
-function fillVoices(){{
-  const sel=$("st-voice");if(!sel)return;
-  const list=esVoices().slice().sort((a,b)=>rankVoice(b)-rankVoice(a));
-  sel.textContent="";
-  if(!list.length){{sel.add(new Option("Default es-ES",""));return}}
-  list.forEach(v=>sel.add(new Option(v.name+(v.localService?" (local)":"")+" · "+v.lang,v.name)));
-  if(savedVoice&&list.some(v=>v.name===savedVoice))sel.value=savedVoice;
-  else sel.value=list[0].name;
-}}
 function pickVoice(wizard){{
   const list=esVoices();if(!list.length)return null;
-  if(wizard){{
-    const want=($("st-voice")?.value)||savedVoice;
-    const chosen=want&&list.find(v=>v.name===want);
-    if(chosen)return chosen;
-    const ranked=list.slice().sort((a,b)=>rankVoice(b)-rankVoice(a));
-    return ranked[0];
-  }}
+  if(wizard)return list.slice().sort((a,b)=>rankVoice(b)-rankVoice(a))[0];
   return list.find(v=>v.lang.toLowerCase().startsWith("es-es"))||list[0];
 }}
 function setStoryStatus(t){{const el=$("st-status");if(el)el.textContent=t||""}}
@@ -462,10 +444,7 @@ function playAudioFile(url,fallbackText,rate=0.95,opts={{}}){{
   stopAudio();
   if(!fallbackText)return false;
   const a=new Audio(url);
-  a.playbackRate=rate<=0.6?0.72:1.0;
-  if("preservesPitch" in a)a.preservesPitch=true;
-  if("webkitPreservesPitch" in a)a.webkitPreservesPitch=true;
-  if("mozPreservesPitch" in a)a.mozPreservesPitch=true;
+  a.playbackRate=1.0;
   curAudio=a;
   const fallback=()=>{{
     if(curAudio!==a)return;
@@ -492,15 +471,7 @@ function speakText(txt,rate=0.95,opts={{}}){{
   if(v){{u.voice=v;u.lang=v.lang}}
   y.speak(u);return true;
 }}
-if(window.speechSynthesis){{
-  fillVoices();
-  window.speechSynthesis.onvoiceschanged=fillVoices;
-}}
-$("st-voice").onchange=e=>{{
-  savedVoice=e.target.value;
-  try{{localStorage.setItem("mazmorra_voice",savedVoice)}}catch(err){{}}
-  speakText("Hola, viajero. Escucha la historia del día.",0.78,{{pitch:0.5,wizard:true}});
-}};
+window.speechSynthesis?.getVoices?.();
 function enter(n){{
   S.room=n;const r=rooms[n];
   hero={{x:2,y:r.street?7:5,dx:0,dy:0,t:0}};fx.fade=1;fx.parts=[];mode="walk";
@@ -727,7 +698,7 @@ function showDay(n){{
   t.append(td);
 }}
 function openLog(){{
-  if(!log.includes(today())){{log.push(today());save()}}
+  if(!log.includes(today())){{log.push(today());ensureDailyDeck(true);save()}}
   const sel=$("days");sel.textContent="";
   log.forEach((d,i)=>sel.add(new Option("Day "+(i+1)+" · "+d,i)));
   sel.value=log.length-1;showDay(log.length-1);mode="read";ui();
@@ -735,7 +706,6 @@ function openLog(){{
 $("days").onchange=e=>showDay(+e.target.value);
 $("hide").onclick=()=>{{const on=$("scroll").classList.toggle("noen");$("hide").setAttribute("aria-pressed",on);$("hide").textContent=on?"Show English":"Hide English"}};
 $("st-play").onclick=()=>playStoryAudio(0.78);
-$("st-slow").onclick=()=>playStoryAudio(0.52);
 $("st-stop").onclick=()=>stopAudio();
 $("done").onclick=()=>{{stopAudio();read=today();save();mode="walk";say("«Good. Remember all 20 words: you'll face every one of them in the dungeon.» The door east is open.");ui()}};
 
