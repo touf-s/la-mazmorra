@@ -1,0 +1,161 @@
+﻿day,type,word,definition_es,english
+1,work,el plazo,Tiempo límite para hacer algo,deadline
+1,work,la reunión,Encuentro de varias personas para tratar un asunto,meeting
+1,work,el informe,Texto que explica datos o resultados,report
+1,work,la herramienta,Objeto o programa que ayuda a hacer un trabajo,tool
+1,work,el rendimiento,Resultado que se obtiene en relación con el esfuerzo,performance
+1,work,el fallo,Error o defecto en algo,failure/bug
+1,work,desplegar,Instalar una versión de un programa para que se use,deploy
+1,work,el requisito,Condición necesaria para algo,requirement
+1,work,la carga,Acción de meter datos en un sistema,load
+1,work,el borrador,"Primera versión de un texto, todavía sin terminar",draft
+1,general,el recado,Gestión o compra pequeña que hay que hacer,errand
+1,general,la nevera,Aparato que conserva fríos los alimentos,fridge
+1,general,madrugar,Levantarse muy temprano,get up early
+1,general,el alquiler,Dinero que se paga por usar una casa,rent
+1,general,la propina,Dinero extra que se da por un servicio,tip
+1,general,estrenar,Usar algo por primera vez,use for the first time/premiere/debut
+1,general,el vecino,Persona que vive cerca de ti,neighbour/neighbor
+1,general,apetecer,Tener ganas de algo,fancy/feel like
+1,general,la manzana,Grupo de casas rodeado de calles; también una fruta,block/apple
+1,general,el atasco,Acumulación de coches que no pueden avanzar,traffic jam/jam
+2,work,el almacén,"Lugar donde se guardan cosas, también datos",warehouse
+2,work,la fuente,Origen de donde viene la información,source
+2,work,el esquema,"Estructura que organiza algo, como una base de datos",schema/outline/diagram
+2,work,el permiso,Autorización para hacer algo,permission
+2,work,la clave,Dato que identifica un registro; también lo más importante,key
+2,work,el encargado,Persona responsable de una tarea o lugar,manager/person in charge
+2,work,entregar,Dar algo a quien lo espera,deliver/hand in/submit
+2,work,la mejora,Cambio que hace que algo funcione mejor,improvement
+2,work,el ajuste,Pequeño cambio para que algo funcione bien,adjustment/tweak/setting
+2,work,la incidencia,Problema que interrumpe el funcionamiento normal,incident/issue
+2,general,la sobremesa,Rato de conversación después de comer,after-meal chat/table talk/chat after a meal
+2,general,la resaca,Malestar del día siguiente a beber demasiado,hangover
+2,general,el portal,Entrada principal de un edificio,entrance/doorway/hallway
+2,general,tender,Colgar la ropa mojada para que se seque,hang out/hang up
+2,general,la bombilla,Pieza de una lámpara que da luz,bulb/light bulb
+2,general,estar harto,No aguantar más algo,be fed up/fed up/sick of it/be sick of
+2,general,el chubasquero,Chaqueta fina para la lluvia,raincoat
+2,general,la mudanza,Cambio de casa con todas tus cosas,move/house move/moving house
+2,general,regatear,Discutir el precio para pagar menos,haggle/bargain
+2,general,el ambiente,Sensación que hay en un lugar,atmosphere
+3,work,la cifra,Número o cantidad,figure/number
+3,work,el alcance,Hasta dónde llega un proyecto,scope/reach
+3,work,el seguimiento,Control de cómo avanza algo,follow-up/monitoring/tracking
+3,work,el sueldo,Dinero que recibes por tu trabajo,salary/wage/pay
+3,work,la jornada,Horas que se trabaja en un día,working day/workday/shift
+3,work,el asunto,Tema principal de un correo o conversación,subject/matter
+3,work,adjuntar,Añadir un archivo a un mensaje,attach
+3,work,el apartado,Parte de un documento,section
+3,work,agilizar,Hacer que algo vaya más rápido,speed up/streamline
+3,work,la carencia,Falta de algo necesario,lack/shortage
+3,general,la manta,Tela gruesa para abrigarse en la cama,blanket
+3,general,el enchufe,Sitio en la pared donde se conecta la electricidad,socket/plug
+3,general,picar,Comer un poco entre comidas,snack/nibble
+3,general,el catarro,Enfermedad leve con tos y mocos,cold/common cold
+3,general,la acera,Parte de la calle por donde se camina,pavement/sidewalk
+3,general,ahorrar,Guardar dinero en lugar de gastarlo,save
+3,general,el trastero,Cuarto pequeño para guardar cosas que no usas,storage room
+3,general,despistado,Persona que no presta atención y olvida cosas,absent-minded/forgetful/scatterbrained/clueless
+3,general,la cita,Hora acordada para ver a alguien,appointment/date
+3,general,el finde,Forma corta de decir sábado y domingo,weekend
+4,work,el cambio,Acción de hacer algo distinto de como era,change
+4,work,la prueba,Comprobación de que algo funciona,test/proof
+4,work,el volcado,Copia de datos de un sistema a otro,dump
+4,work,la huella,"Marca que queda; en datos, registro de lo que pasó",trace/footprint/print
+4,work,el bloqueo,Situación que impide avanzar,blocker/block/lock
+4,work,desglosar,Separar un total en sus partes,break down
+4,work,el sobrecoste,Gasto mayor que el previsto,overrun/extra cost/cost overrun
+4,work,el relevo,Cambio de una persona por otra en una tarea,handover/relief
+4,work,rematar,Terminar bien el último detalle,finish off/wrap up
+4,work,la plantilla,Modelo que se usa para crear documentos; también los empleados,template/staff
+4,general,el rellano,Espacio plano entre las escaleras de un edificio,landing
+4,general,la cuesta,Calle o camino inclinado,slope/hill
+4,general,el grifo,Pieza que abre y cierra el paso del agua,tap/faucet
+4,general,fregar,Limpiar los platos o el suelo con agua,wash up/mop/scrub/wash
+4,general,la ganga,Algo muy bueno a un precio muy bajo,bargain
+4,general,el cotilleo,Conversación sobre la vida de otros,gossip
+4,general,tiritar,Temblar de frío,shiver
+4,general,la agujeta,Dolor muscular después de hacer ejercicio,soreness/muscle soreness
+4,general,el charco,Agua acumulada en el suelo,puddle
+4,general,apagar,Hacer que un aparato o una luz deje de funcionar,turn off/switch off
+5,work,el aviso,Mensaje que informa de algo importante,warning/notice/alert
+5,work,la copia de seguridad,Duplicado de datos por si se pierden,backup
+5,work,el usuario,Persona que utiliza un sistema,user
+5,work,la consulta,"Pregunta, también a una base de datos",query
+5,work,el reparto,Distribución de tareas o cosas entre varios,distribution/allocation
+5,work,asumir,Aceptar una responsabilidad,take on/assume
+5,work,el propósito,Objetivo que quieres conseguir,purpose/goal/aim
+5,work,la pauta,Norma o guía para hacer algo,guideline
+5,work,pulir,Mejorar los últimos detalles de algo,polish/refine
+5,work,el cierre,Final de un proceso o periodo,closing/closure/close
+5,general,la almohada,Objeto blando donde apoyas la cabeza al dormir,pillow
+5,general,el mando,Aparato para controlar la tele,remote/remote control
+5,general,estornudar,Expulsar aire de golpe por la nariz,sneeze
+5,general,la orilla,Borde de tierra junto al mar o un río,shore/bank
+5,general,el monedero,Bolsa pequeña para las monedas,purse/coin purse/wallet
+5,general,chulo,Muy bonito o que gusta mucho (coloquial),cool/nice
+5,general,la madrugada,Horas entre la medianoche y el amanecer,early hours/small hours
+5,general,echar de menos,Sentir la falta de alguien,miss
+5,general,el apagón,Corte de la electricidad,blackout/power cut
+5,general,el bordillo,Borde de la acera,kerb/curb
+6,work,el hito,Momento importante de un proyecto,milestone
+6,work,la trazabilidad,Posibilidad de saber de dónde viene cada dato,traceability/lineage
+6,work,el cuello de botella,Punto que frena todo el proceso,bottleneck
+6,work,el soporte,Ayuda técnica a los usuarios,support
+6,work,el proveedor,Empresa que ofrece un producto o servicio,supplier/provider/vendor
+6,work,filtrar,Seleccionar solo los datos que interesan,filter
+6,work,la marcha atrás,Volver a la situación anterior,rollback/reverse
+6,work,el presupuesto,Dinero previsto para un gasto,budget/quote
+6,work,el ascenso,Subida a un puesto mejor,promotion
+6,work,recabar,Reunir información pidiéndola,gather/collect
+6,general,el escaparate,Cristal de una tienda donde se ven los productos,shop window/window display
+6,general,la sartén,Utensilio plano para freír,frying pan/pan
+6,general,trasnochar,Acostarse muy tarde,stay up late
+6,general,el bochorno,Calor húmedo y pesado; también vergüenza,muggy heat/embarrassment
+6,general,la legaña,Restos secos en los ojos al despertar,sleep/eye gunk
+6,general,el apuro,Situación difícil o vergonzosa,fix/jam/trouble
+6,general,la siesta,Sueño corto después de comer,nap
+6,general,empalagoso,Demasiado dulce,sickly/cloying/too sweet
+6,general,el timbre,Botón que suena para llamar a una puerta,doorbell/bell
+6,general,la pereza,Falta de ganas de hacer algo,laziness
+7,work,plantear,Proponer o presentar una idea o un problema,raise/propose
+7,work,abordar,Tratar un tema o enfrentarse a él,tackle/address
+7,work,llevar a cabo,Realizar o ejecutar algo,carry out
+7,work,hacer seguimiento de,Comprobar cómo avanza un tema,follow up on/follow up
+7,work,ponerse al día,Informarse de lo último o hacer lo que estaba atrasado,catch up
+7,work,sacar adelante,Conseguir terminar algo difícil,pull off/get done
+7,work,tener en cuenta,Considerar algo antes de decidir,take into account/keep in mind/consider
+7,work,poner en marcha,Lanzar o arrancar algo,launch/kick off/start up
+7,work,quedar en,Acordar algo con alguien,agree on/agree to/agree
+7,work,emplazar,Dar a alguien un plazo para hacer algo (formal),summon/give a deadline to/give a deadline
+7,general,quedar con,Verse con alguien,meet up with/meet up/meet
+7,general,darse cuenta de,Notar algo que antes no veías,realize/realise/notice
+7,general,tardar,Necesitar tiempo para hacer algo,take time/take (time)/take
+7,general,merecer la pena,Tener valor suficiente para el esfuerzo,be worth it/be worthwhile
+7,general,pillar,Coger algo o entenderlo (coloquial),catch/get it/understand
+7,general,estar hecho polvo,Estar agotado (coloquial),be wiped out/be exhausted/be worn out
+7,general,ir tirando,"Ir más o menos bien, sin grandes cambios",get by
+7,general,me da igual,"No tengo preferencia, no me importa",I don't mind/I don't care
+7,general,apetecer,Tener ganas de algo,fancy/feel like
+7,general,echar de menos,Sentir la falta de alguien,miss
+8,work,depurar,Corregir errores en un programa o limpiar datos,debug/clean up
+8,work,cuadrar,Coincidir las cifras entre sí,add up/reconcile/match
+8,work,escalar,Pasar un problema a un nivel superior,escalate
+8,work,aclarar,Explicar algo para que se entienda mejor,clarify/clear up
+8,work,encargarse de,Ser el responsable de una tarea,take care of/be in charge of
+8,work,darle una vuelta a,Pensar algo otra vez con calma,think over/rethink
+8,work,dar el visto bueno,Decir que algo está aprobado,approve/give the green light
+8,work,aplazar,Dejar algo para más tarde,postpone/put off
+8,work,atascarse,Quedarse parado sin poder avanzar,get stuck
+8,work,estar pendiente de,Esperar algo o prestarle atención,be waiting on/be waiting for/keep an eye on
+8,general,acordarse de,Tener algo en la memoria,remember
+8,general,fijarse en,Prestar atención a algo,notice/pay attention to
+8,general,soler,Hacer algo de forma habitual,usually do/usually do something/usually
+8,general,aprovechar,Sacar beneficio de una situación,take advantage of/make the most of
+8,general,enterarse de,Recibir una noticia o información,find out
+8,general,dejar de,No hacer más algo que hacías,stop doing/stop doing something/stop/quit
+8,general,apañárselas,Resolver las cosas uno mismo,manage/cope
+8,general,ponerse a,Empezar a hacer algo,start doing/start doing something/start
+8,general,tener ganas de,Querer hacer algo o esperarlo con ilusión,feel like/look forward to
+8,general,estar harto de,No aguantar más algo,be fed up with/be fed up/be sick of

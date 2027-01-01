@@ -1,0 +1,5 @@
+# Batch voice-cloning TTS dependencies for La Mazmorra
+# Recommended Python: 3.10 or 3.11 (coqui-tts fork works better on newer Python than legacy TTS)
+coqui-tts[codec]>=0.25.0
+torch>=2.1.0
+torchaudio>=2.1.0

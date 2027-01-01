@@ -1,0 +1,12 @@
+{
+  "gandalf": {
+    "name": "Gandalf",
+    "language": "es",
+    "source_mp3": "../audio/gandalf_sample.mp3",
+    "reference_audio": "../audio/voices/gandalf.wav",
+    "output_dir": "../audio/stories/gandalf",
+    "speed": 0.95,
+    "sentence_pause_ms": 300,
+    "description": "Old wizard mentor who narrates the daily Spanish story."
+  }
+}

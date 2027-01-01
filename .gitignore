@@ -1,0 +1,16 @@
+# Python & TTS venv
+tts/.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Derived reference WAVs (rebuilt automatically from source MP3s via ffmpeg)
+audio/voices/*.wav
+
+# Temp files & model caches
+*.tmp.*
+.cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db

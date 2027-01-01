@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "items": {
+    "day_01": {
+      "file": "day_01.mp3",
+      "voice": "gandalf",
+      "language": "es",
+      "model": "tts_models/multilingual/multi-dataset/xtts_v2",
+      "hash": "695645914e8de233",
+      "chars": 644,
+      "duration_s": 49.94
+    }
+  }
+}
