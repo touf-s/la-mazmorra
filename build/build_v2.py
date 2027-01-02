@@ -492,8 +492,7 @@ function ui(){{
 function hud(){{
   $("hearts").textContent="♥".repeat(Math.floor(S.hp))+(S.hp%1?"½":"")+(S.shield?" 🛡":"");
   $("where").textContent=(S.room+1)+"/"+rooms.length+" · "+rooms[S.room].name;
-  const st=curStreak();
-  $("xp").textContent=(st>0?"🔥 "+st+" · ":"")+"XP "+xp;
+  $("xp").textContent="🔥 "+curStreak()+" · XP "+xp;
 }}
 function pause(m,fn,es=""){{hideConj();hideTense();mode="next";say(m);setBanterBtn(es);onNext=fn;ui();$("nx").focus()}}
 function pick(pool,key="global",strict=false){{
@@ -593,9 +592,9 @@ function submit(){{
   save();hud();
   if(S.hp<=0)return pause(m+" You fainted. Missed items will come back more often.",fresh);
   if(foeHp<=0){{
-    S.done[S.room]=1;xp+=f.boss?120:30;save();hud();burst(176,80,"#f3ecd8");
+    S.done[S.room]=1;xp+=f.boss?120:30;if(f.boss)bumpStreak();save();hud();burst(176,80,"#f3ecd8");
     return pause(m+" "+f.n+" is defeated!",()=>{{
-      if(f.boss)return pause("¡Victoria! You conquered La Mazmorra with "+xp+" XP. Come back tomorrow for new words!",fresh);
+      if(f.boss)return pause("¡Victoria! You conquered La Mazmorra with "+xp+" XP. 🔥 "+curStreak()+"-day streak! Come back tomorrow for new words!",fresh);
       mode="walk";setBanterBtn("");say(rooms[S.room].chest?"A chest! Walk to it, or head east.":"The door opens. Go east.");ui();
     }},b.defeat||"");
   }}
