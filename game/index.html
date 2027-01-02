@@ -510,8 +510,14 @@ const today=()=>new Date().toLocaleDateString("sv");
 const dayIdx=()=>Math.max(0,log.length-1);
 const dayWords=n=>DAYS.slice((n%NUM_DAYS)*20,(n%NUM_DAYS)*20+20);
 const toQuiz=x=>({id:x.w,q:"What does “"+x.w+"” mean in English?",a:x.en.split("/"),h:x.d});
+const toSpanishQuiz=x=>{
+  const gloss=x.en.split("/").slice(0,2).join(" / ");
+  const bareW=x.w.replace(/^(el|la|los|las) /i,"");
+  const ans=bareW!==x.w?[x.w,bareW]:[x.w];
+  return {id:"es_"+x.w,q:"How do you say “"+gloss+"” in Spanish?",a:ans,h:x.d+" (starts with “"+x.w.slice(0,Math.min(4,x.w.length))+"…”)"};
+};
 const dailyQuiz=()=>dayWords(dayIdx()).map(toQuiz);
-let dailyDeck=[],dailyDeckDay=-1;
+let dailyDeck=[],dailyDeckDay=-1,bossDeck=[];
 function shuffle(arr){
   const a=arr.slice();
   for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}
@@ -525,6 +531,11 @@ function ensureDailyDeck(force=false){
   }
   return dailyDeck;
 }
+function freshBossDeck(){
+  bossDeck=shuffle(dayWords(dayIdx())).slice(0,10).map(toSpanishQuiz);
+  return bossDeck;
+}
+const bossQuiz=()=>bossDeck.length===10?bossDeck:freshBossDeck();
 const mixedChunk=(from,to)=>()=>ensureDailyDeck().slice(from,to).map(toQuiz);
 const recallQuiz=()=>{
   const past=[];
@@ -532,7 +543,7 @@ const recallQuiz=()=>{
   return (past.length?past:dayWords(dayIdx())).map(toQuiz);
 };
 
-// 9 rooms: Madrid Metro street -> La entrada (Gandalf) -> 7 dungeons (20 daily words shuffled 7+7+6 across Lizard, Witch, Golem)
+// 9 rooms: Madrid Metro street -> La entrada (Gandalf) -> 7 dungeons (20 daily words shuffled 7+7+6 across Lizard, Witch, Golem; Boss asks 10 random EN->ES)
 const rooms=[
   {name:"Madrid · Metro",street:true},
   {name:"La entrada",npc:true},
@@ -542,7 +553,7 @@ const rooms=[
   {name:"El sótano",foe:{n:"La bruja",hp:7,spr:"witch",pool:mixedChunk(7,14),strictCycle:true}},
   {name:"La cámara de piedra",foe:{n:"Gólem de piedra",hp:6,spr:"golem",pool:mixedChunk(14,20),strictCycle:true},chest:true},
   {name:"La cripta",foe:{n:"Mago esqueleto",hp:6,spr:"mage",pool:recallQuiz},chest:true},
-  {name:"La sala del trono",foe:{n:"EL REY DE LA MAZMORRA",hp:8,spr:"boss",pool:()=>verbs.concat(connect,dailyQuiz()),boss:true}}
+  {name:"La sala del trono",foe:{n:"EL REY DE LA MAZMORRA",hp:10,spr:"boss",pool:bossQuiz,strictCycle:true,boss:true}}
 ];
 
 let weak={},xp=0,log=[],read="",streak=0,lastDay="",cleared=0;
@@ -737,6 +748,7 @@ function ask(item,m){
 function startFight(){
   const f=rooms[S.room].foe,b=BANTER[S.room]||{};
   foeHp=f.hp;move="";mode="move";fightSolved={};fightAsked={};lastAskedId="";
+  if(f.boss)freshBossDeck();
   say(f.n+": «"+(b.intro||"¡En guardia!")+"» — Choose your move.");
   setBanterBtn(b.intro||"");
   ui();
