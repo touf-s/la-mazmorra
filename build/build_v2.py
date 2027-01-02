@@ -81,6 +81,7 @@ canvas{{width:100%;image-rendering:pixelated;border:3px solid var(--line);displa
 #scroll .tense-card strong{{color:#203642}}
 #scroll .tense-card em{{display:block;color:#5a4630;margin-top:2px}}
 #restart-m{{display:none;padding:0 6px;font-size:18px;border-width:2px;line-height:1.1}}
+#kbd{{display:none}}
 button{{-webkit-tap-highlight-color:transparent}}
 #c{{touch-action:manipulation}}
 @media (max-width:600px){{
@@ -93,18 +94,25 @@ button{{-webkit-tap-highlight-color:transparent}}
   #restart-m{{display:inline-block}}
   #restart-row{{display:none}}
   canvas{{width:100%;height:auto;max-height:42dvh;object-fit:contain;flex-shrink:0}}
-  body.kbd canvas{{max-height:104px;background:#091015}}
-  #box{{margin-top:0;padding:7px 9px;min-height:0;flex:1;display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto}}
-  #msg{{font-size:18px;margin:0 0 3px;line-height:1.2}}
-  #q{{font-size:21px;line-height:1.2}}
-  .row{{gap:4px;margin-top:5px}}
-  button,input{{font-size:19px;padding:4px 8px;border-width:2px}}
-  #accents{{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}}
-  #accents button{{flex:1 0 34px;padding:4px 0;text-align:center}}
+  body.asking canvas{{max-height:29dvh}}
+  #box{{margin-top:0;padding:6px 8px;min-height:0;flex:1;display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto}}
+  #msg{{font-size:17px;margin:0 0 2px;line-height:1.18}}
+  #q{{font-size:20px;line-height:1.18}}
+  .row{{gap:4px;margin-top:4px}}
+  button,input{{font-size:18px;padding:4px 7px;border-width:2px}}
+  #accents,#go{{display:none}}
+  #a{{background:#101c24;border-color:var(--gold);font-size:20px;padding:5px 8px}}
   #moves button{{flex:1;padding:8px 6px}}
   #pad{{grid-template-columns:repeat(3,52px);gap:4px;margin-top:2px;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,4px)}}
   #pad button{{padding:5px 0;font-size:20px}}
-  body.kbd #pad{{display:none!important}}
+  #kbd{{display:flex;flex-direction:column;gap:4px;flex-shrink:0;padding:2px 0 env(safe-area-inset-bottom,4px);user-select:none;touch-action:manipulation}}
+  #kbd .kr{{display:flex;gap:3px;justify-content:center}}
+  #kbd button{{flex:1;min-width:0;padding:7px 0;font:21px/1 VT323,monospace;text-align:center;background:#1b2c38;border:2px solid var(--line);color:var(--text);touch-action:manipulation}}
+  #kbd button:active{{background:#2d4a5e;border-color:var(--gold);transform:translateY(1px)}}
+  #kbd .kr.acc button{{background:#15232d;color:var(--gold);padding:5px 0;font-size:20px}}
+  #kbd button.k-del{{flex:1.5;background:#321c26;border-color:#7c4052;color:#ff9aa5}}
+  #kbd button.k-sp{{flex:4}}
+  #kbd button.k-ok{{flex:1.9;background:#3b3117;border-color:var(--gold);color:var(--gold)}}
   #conj-tip,#tense-tip{{position:fixed;left:10px;right:10px;top:12px;max-height:58dvh;overflow-y:auto;z-index:30;margin-top:0;box-shadow:0 8px 28px rgba(0,0,0,.78)}}
   #scroll{{margin-top:0;padding:8px}}
 }}
@@ -119,7 +127,7 @@ button{{-webkit-tap-highlight-color:transparent}}
 <button id="mA">1 Attack (1 dmg)</button><button id="mL">2 Listen (heal)</button>
 </div>
 <div id="answer" hidden>
-<div class="row"><input id="a" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button id="go">OK</button></div>
+<div class="row"><input id="a" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type answer..."><button id="go">OK</button></div>
 <div class="row" id="accents"></div>
 <div class="row"><button id="lan"></button><button id="tense-btn" type="button" hidden>¿Qué tiempo es?</button><button id="rep" hidden>Replay</button><button id="slow" hidden></button></div>
 <div id="conj-tip" hidden>
@@ -151,6 +159,7 @@ button{{-webkit-tap-highlight-color:transparent}}
 <div class="row"><button id="done">I've studied these</button></div>
 </div>
 <div id="pad"><span></span><button data-d="0,-1" aria-label="Up">▲</button><span></span><button data-d="-1,0" aria-label="Left">◀</button><button data-d="0,1" aria-label="Down">▼</button><button data-d="1,0" aria-label="Right">▶</button></div>
+<div id="kbd" hidden aria-label="On-screen keyboard"></div>
 <div class="row" id="restart-row" style="justify-content:center"><button id="restart">Restart game</button></div>
 <script>
 "use strict";
@@ -496,14 +505,23 @@ function enter(n){{
   hideConj();hideTense();ui();hud();
 }}
 function say(m,q=""){{$("msg").textContent=m;$("q").textContent=q}}
+const isMobileKbd=()=>(window.innerWidth||1000)<=600;
+function syncInputMode(){{
+  const m=isMobileKbd(),a=$("a");
+  if(!a)return;
+  a.readOnly=m;
+  a.setAttribute("inputmode",m?"none":"text");
+}}
 function ui(){{
   $("moves").hidden=mode!=="move";
   $("answer").hidden=mode!=="ask";
+  $("kbd").hidden=mode!=="ask";
   $("next").hidden=mode!=="next";
   $("pad").hidden=mode!=="walk";
   $("scroll").hidden=mode!=="read";
   $("box").hidden=mode==="read";
   document.body?.classList?.toggle("reading",mode==="read");
+  document.body?.classList?.toggle("asking",mode==="ask");
 }}
 function hud(){{
   $("hearts").textContent="♥".repeat(Math.floor(S.hp))+(S.hp%1?"½":"")+(S.shield?" 🛡":"");
@@ -582,7 +600,8 @@ function ask(item,m){{
   $("lan").textContent=(isV?"Lantern · Conjugations (":"Lantern (")+S.lan+")";
   $("slow").textContent="Hourglass ("+S.hour+")";
   if(isL&&!speak(.95))say("No voice on this device, so read it:",item.s);
-  $("a").value="";$("a").focus({{preventScroll:true}});
+  $("a").value="";
+  if(!isMobileKbd())$("a").focus({{preventScroll:true}});
 }}
 function startFight(){{
   const f=rooms[S.room].foe,b=BANTER[S.room]||{{}};
@@ -959,6 +978,38 @@ for(const ch of"áéíóúüñ"){{
   b.onclick=()=>{{const a=$("a");a.setRangeText(ch,a.selectionStart,a.selectionEnd,"end");a.focus()}};
   $("accents").append(b);
 }}
+const KBD_ROWS=[
+  ["á","é","í","ó","ú","ü","ñ"],
+  ["q","w","e","r","t","y","u","i","o","p"],
+  ["a","s","d","f","g","h","j","k","l"],
+  ["z","x","c","v","b","n","m","⌫"],
+  ["'"," ","OK ↵"]
+];
+function pressKey(k){{
+  const a=$("a");
+  if(k==="⌫"){{a.value=a.value.slice(0,-1);return}}
+  if(k==="OK ↵"){{submit();return}}
+  a.value+=k;
+}}
+KBD_ROWS.forEach((row,idx)=>{{
+  const d=document.createElement("div");
+  d.className=idx===0?"kr acc":"kr";
+  row.forEach(k=>{{
+    const b=document.createElement("button");
+    b.type="button";
+    b.textContent=k===" "?"SPACE":k;
+    if(k==="⌫")b.className="k-del";
+    else if(k===" ")b.className="k-sp";
+    else if(k==="OK ↵")b.className="k-ok";
+    const fire=e=>{{e.preventDefault();pressKey(k)}};
+    b.onpointerdown=fire;
+    b.onclick=e=>{{if(e.detail===0)fire(e)}};
+    d.append(b);
+  }});
+  $("kbd").append(d);
+}});
+syncInputMode();
+addEventListener("resize",syncInputMode);
 let armed;
 const disarm=()=>{{clearTimeout(armed);armed=0;$("restart").textContent="Restart game";$("restart-m").textContent="↻"}};
 const doRestart=()=>{{
@@ -969,8 +1020,6 @@ $("restart").onclick=doRestart;
 $("restart-m").onclick=doRestart;
 $("go").onclick=submit;
 $("a").onkeydown=e=>{{if(e.key==="Enter"){{e.preventDefault();submit()}}}};
-$("a").onfocus=()=>{{if(window.innerWidth<=600)document.body?.classList?.add("kbd")}};
-$("a").onblur=()=>setTimeout(()=>{{if(document.activeElement!==$("a"))document.body?.classList?.remove("kbd")}},120);
 $("nx").onclick=()=>onNext();
 $("mA").onclick=()=>choose("A");$("mL").onclick=()=>choose("L");
 $("rep").onclick=()=>speak(.95);
@@ -996,6 +1045,11 @@ $("lan").onclick=()=>{{
 }};
 const keys={{ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}};
 addEventListener("keydown",e=>{{
+  if(mode==="ask"&&$("a").readOnly){{
+    if(e.key==="Enter"){{e.preventDefault();submit();return}}
+    if(e.key==="Backspace"){{e.preventDefault();pressKey("⌫");return}}
+    if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){{e.preventDefault();pressKey(e.key);return}}
+  }}
   if(e.target.tagName==="INPUT")return;
   if(mode==="walk"&&keys[e.key]){{e.preventDefault();step(...keys[e.key])}}
   else if(mode==="move"&&"12".includes(e.key)){{e.preventDefault();choose("AL"[e.key-1])}}
