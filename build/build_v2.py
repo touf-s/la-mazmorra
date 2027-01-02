@@ -397,16 +397,24 @@ const rooms=[
   {{name:"La sala del trono",foe:{{n:"EL REY DE LA MAZMORRA",hp:8,spr:"boss",pool:()=>verbs.concat(connect,dailyQuiz()),boss:true}}}}
 ];
 
-let weak={{}},xp=0,log=[],read="",streak=0,lastDay="";
-try{{const s=JSON.parse(localStorage.getItem("mazmorra")||"{{}}");weak=s.weak||{{}};xp=s.xp||0;log=s.log||[];read=s.read||"";streak=s.streak||0;lastDay=s.lastDay||""}}catch(e){{}}
-const save=()=>{{try{{localStorage.setItem("mazmorra",JSON.stringify({{weak,xp,log,read,streak,lastDay}}))}}catch(e){{}}}};
+let weak={{}},xp=0,log=[],read="",streak=0,lastDay="",cleared=0;
+try{{
+  const s=JSON.parse(localStorage.getItem("mazmorra")||"{{}}");
+  weak=s.weak||{{}};xp=s.xp||0;log=s.log||[];read=s.read||"";streak=s.streak||0;lastDay=s.lastDay||"";
+  if(typeof s.cleared==="number")cleared=s.cleared;
+  else{{cleared=lastDay?log.length:0;if(!lastDay&&log.length>1)log=[log[0]]}}
+}}catch(e){{}}
+const save=()=>{{try{{localStorage.setItem("mazmorra",JSON.stringify({{weak,xp,log,read,streak,lastDay,cleared}}))}}catch(e){{}}}};
 const yesterday=()=>new Date(Date.now()-864e5).toLocaleDateString("sv");
 const curStreak=()=>(lastDay===today()||lastDay===yesterday())?streak:0;
 const bumpStreak=()=>{{
   const td=today();
-  if(lastDay===td)return;
-  streak=(lastDay===yesterday())?(streak+1):1;
-  lastDay=td;
+  if(!log.length)log.push(td);
+  cleared=Math.max(cleared,log.length);
+  if(lastDay!==td){{
+    streak=(lastDay===yesterday())?(streak+1):1;
+    lastDay=td;
+  }}
   save();
 }};
 const MADRID_INTRO="Hace un sol increíble en Madrid. Baja por la boca del metro para empezar tu aventura.";
@@ -697,7 +705,9 @@ function showDay(n){{
   t.append(td);
 }}
 function openLog(){{
-  if(!log.includes(today())){{log.push(today());ensureDailyDeck(true);save()}}
+  const td=today();
+  if(!log.length){{log.push(td);ensureDailyDeck(true);save()}}
+  else if(cleared>=log.length&&lastDay!==td&&log[log.length-1]!==td){{log.push(td);ensureDailyDeck(true);save()}}
   const sel=$("days");sel.textContent="";
   log.forEach((d,i)=>sel.add(new Option("Day "+(i+1)+" · "+d,i)));
   sel.value=log.length-1;showDay(log.length-1);mode="read";ui();
