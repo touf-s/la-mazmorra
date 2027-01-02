@@ -342,7 +342,15 @@ const connect=[
   C("No es lunes, ___ martes.",["sino"],"but rather"),
   C("___ la línea 5 está cerrada, voy andando.",["como","ya que","puesto que"],"since, at the start"),
   C("Lávate las manos ___ comer.",["antes de"],"before"),
-  C("___ a tu pregunta, no lo sé.",["con respecto","en cuanto"],"regarding")
+  C("___ a tu pregunta, no lo sé.",["con respecto","en cuanto"],"regarding"),
+  C("Saldré a correr ___ llueva esta tarde.",["aunque"],"although / even though"),
+  C("No hay datos; ___, no puedo seguir.",["por lo tanto","por eso","así que"],"therefore"),
+  C("Llegamos tarde, ___ cogimos un taxi.",["así que","por eso","por lo tanto"],"so"),
+  C("Es rápido; ___, es muy fácil de usar.",["además"],"moreover / besides"),
+  C("Hablamos ___ la reunión.",["después de","tras"],"after"),
+  C("Leo los correos ___ tomo café.",["mientras"],"while"),
+  C("Trabaja remoto, ___, desde casa.",["es decir","o sea"],"that is to say"),
+  C("Él madruga; yo, ___, trasnocho.",["en cambio","sin embargo"],"on the other hand")
 ];
 const L=(s,en,k)=>({{id:s,s,en,k,q:"Listen, then type the meaning in English."}});
 const listen=[
@@ -503,18 +511,38 @@ function hud(){{
   $("xp").textContent="🔥 "+curStreak()+" · XP "+xp;
 }}
 function pause(m,fn,es=""){{hideConj();hideTense();mode="next";say(m);setBanterBtn(es);onNext=fn;ui();$("nx").focus()}}
+let fightSolved={{}},fightAsked={{}},lastAskedId="";
 function pick(pool,key="global",strict=false){{
-  const bagUsed=strict?(roomUsed[S.room]=roomUsed[S.room]||{{}}):used;
-  let l=pool.filter(i=>!bagUsed[i.id]);
-  if(!l.length){{pool.forEach(i=>delete bagUsed[i.id]);l=pool}}
+  const inCombat=move==="A"&&key!=="chest";
+  let avail=inCombat?pool.filter(i=>!fightSolved[i.id]):pool.slice();
+  if(!avail.length)avail=pool.slice();
+  let l;
+  if(inCombat){{
+    l=avail.filter(i=>!fightAsked[i.id]);
+    if(!l.length){{avail.forEach(i=>delete fightAsked[i.id]);l=avail}}
+    if(l.length>1&&lastAskedId)l=l.filter(i=>i.id!==lastAskedId);
+  }}else{{
+    const bagUsed=strict?(roomUsed[S.room]=roomUsed[S.room]||{{}}):used;
+    l=avail.filter(i=>!bagUsed[i.id]);
+    if(!l.length){{avail.forEach(i=>delete bagUsed[i.id]);l=avail}}
+    if(l.length>1&&lastAskedId)l=l.filter(i=>i.id!==lastAskedId);
+  }}
   let i;
-  if(strict){{i=l[Math.random()*l.length|0]}}
-  else{{
+  if(strict||inCombat){{
+    if(strict){{i=l[Math.random()*l.length|0]}}
+    else{{
+      const bag=[];
+      l.forEach(x=>{{for(let k=0;k<1+2*(weak[x.id]||0);k++)bag.push(x)}});
+      i=bag[Math.random()*bag.length|0];
+    }}
+  }}else{{
     const bag=[];
     l.forEach(x=>{{for(let k=0;k<1+2*(weak[x.id]||0);k++)bag.push(x)}});
     i=bag[Math.random()*bag.length|0];
   }}
-  bagUsed[i.id]=1;
+  if(inCombat)fightAsked[i.id]=1;
+  else{{const bagUsed=strict?(roomUsed[S.room]=roomUsed[S.room]||{{}}):used;bagUsed[i.id]=1}}
+  lastAskedId=i.id;
   return i;
 }}
 function speak(rate){{return speakText(cur&&cur.s,rate)}}
@@ -558,23 +586,93 @@ function ask(item,m){{
 }}
 function startFight(){{
   const f=rooms[S.room].foe,b=BANTER[S.room]||{{}};
-  foeHp=f.hp;move="";mode="move";
+  foeHp=f.hp;move="";mode="move";fightSolved={{}};fightAsked={{}};lastAskedId="";
   say(f.n+": «"+(b.intro||"¡En guardia!")+"» — Choose your move.");
   setBanterBtn(b.intro||"");
   ui();
 }}
 function choose(m){{
   move=m;const f=rooms[S.room].foe;
-  const item=m==="L"?pick(listen):pick(f.pool(),S.room,!!f.strictCycle);
+  const item=m==="L"?pick(listen,"listen",false):pick(f.pool(),S.room,!!f.strictCycle);
   ask(item,m==="A"?"Attack!":"You stop and listen.");
 }}
-const norm=s=>s.toLowerCase().normalize("NFC").replace(/[¿?¡!.,;:"“”]/g,"").replace(/’/g,"'").replace(/\\s+/g," ").trim();
+const norm=s=>s.toLowerCase().normalize("NFC").replace(/[¿?¡!.,;:"“”()]/g,"").replace(/’/g,"'").replace(/-/g," ").replace(/\\s+/g," ").trim();
 const bare=s=>s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+const EN_SYN=[
+  [/\\b(waking up|wake up|awaken|rising|rise)\\b/g,"get up"],
+  [/\\b(refrigerator|icebox)\\b/g,"fridge"],
+  [/\\b(due date|time limit|cutoff)\\b/g,"deadline"],
+  [/\\b(error|defect|glitch|mistake|fault|bug)\\b/g,"failure"],
+  [/\\b(neighbour)\\b/g,"neighbor"],[/\\b(realise)\\b/g,"realize"],[/\\b(cosy)\\b/g,"cozy"],[/\\b(kerb)\\b/g,"curb"],
+  [/\\b(gridlock|congestion|traffic jam|traffic)\\b/g,"traffic jam"],
+  [/\\b(be in the mood for|in the mood for|feel like|crave|want to|want)\\b/g,"fancy"],
+  [/\\b(be fed up with|be fed up|fed up with|be sick of|sick of it|sick of|tired of|had enough of)\\b/g,"fed up"],
+  [/\\b(sidewalk|footpath|walkway)\\b/g,"pavement"],
+  [/\\b(faucet)\\b/g,"tap"],[/\\b(outlet|power outlet|wall socket)\\b/g,"socket"],
+  [/\\b(power outage|power failure|power cut|outage)\\b/g,"blackout"],
+  [/\\b(remote control|controller|tv remote)\\b/g,"remote"],
+  [/\\b(coin purse|wallet)\\b/g,"purse"],
+  [/\\b(frying pan|skillet)\\b/g,"pan"],
+  [/\\b(tremble|shake with cold|shake)\\b/g,"shiver"],
+  [/\\b(rumor|rumour)\\b/g,"gossip"],
+  [/\\b(great deal|good deal|deal|haggle)\\b/g,"bargain"],
+  [/\\b(revert|undo|go back|reverse)\\b/g,"rollback"],
+  [/\\b(estimate|quote)\\b/g,"budget"],
+  [/\\b(collect|compile|assemble)\\b/g,"gather"],
+  [/\\b(put off|delay|reschedule)\\b/g,"postpone"],
+  [/\\b(be wiped out|wiped out|be exhausted|be worn out|worn out|knackered|dead tired)\\b/g,"exhausted"],
+  [/\\b(lazy)\\b/g,"laziness"],
+  [/\\b(muscle soreness|muscle pain|sore muscles|sore|stiffness)\\b/g,"soreness"],
+  [/\\b(switch off|shut off|power off)\\b/g,"turn off"],
+  [/\\b(split up|itemize|itemise)\\b/g,"break down"],
+  [/\\b(handoff|takeover|relief)\\b/g,"handover"],
+  [/\\b(wrap up|finish off|complete)\\b/g,"finish off"],
+  [/\\b(get up to date|get up to speed)\\b/g,"catch up"],
+  [/\\b(get done|push through|move forward)\\b/g,"pull off"],
+  [/\\b(kick off|start up|set in motion)\\b/g,"launch"],
+  [/\\b(rethink|reconsider|sleep on)\\b/g,"think over"],
+  [/\\b(give the green light|green light|sign off|give the ok)\\b/g,"approve"],
+  [/\\b(be stuck|stall)\\b/g,"get stuck"],
+  [/\\b(be waiting on|be waiting for|waiting for|keep an eye on|stay on top of)\\b/g,"waiting on"],
+  [/\\b(make the most of|seize)\\b/g,"take advantage of"],
+  [/\\b(learn about|hear about)\\b/g,"find out"],
+  [/\\b(cope|figure it out|make do)\\b/g,"manage"],
+  [/\\b(look forward to|be eager to)\\b/g,"feel like"],
+  [/\\b(store|shop)\\b/g,"shop"],[/\\b(apartment|flat)\\b/g,"house"],[/\\b(cushion)\\b/g,"pillow"]
+];
+const EN_STOP=new Set(["the","a","an","to","be","of","in","on","for","very","really","something","someone","sth","sb","it","my","your","ones"]);
+function canonEn(s){{
+  let x=norm(s).replace(/^(to be|to|be|a|an|the) /,"");
+  for(const [re,rep] of EN_SYN)x=x.replace(re,rep);
+  return x.replace(/\\s+/g," ").trim();
+}}
+function enTokens(s){{return canonEn(s).split(" ").filter(w=>w&&!EN_STOP.has(w))}}
+function lev1(a,b){{
+  if(a===b)return true;
+  if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false;
+  let i=0,j=0,diff=0;
+  while(i<a.length&&j<b.length){{
+    if(a[i]===b[j]){{i++;j++}}
+    else{{if(++diff>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{{i++;j++}}}}
+  }}
+  return diff+(a.length-i)+(b.length-j)<=1;
+}}
+function matchEn(v,list){{
+  const cv=canonEn(v),vt=enTokens(v);
+  for(const raw of list){{
+    const cr=canonEn(raw);
+    if(cv===cr||lev1(cv,cr))return true;
+    const rt=enTokens(raw);
+    if(rt.length&&vt.length&&rt.every(w=>vt.some(u=>u===w||lev1(u,w)))&&vt.length<=rt.length+2)return true;
+  }}
+  return false;
+}}
 function check(v){{
   if(cur.s)return{{ok:cur.k.every(g=>g.some(w=>w==="n't"?v.includes(w):(" "+v+" ").includes(" "+w)))}};
   const list=cur.a,isWord=cur.q.startsWith("What does");
   const t=isWord?v.replace(/^(the|a|an|to) /,""):v;
   if(list.includes(t))return{{ok:true}};
+  if(isWord&&matchEn(v,list))return{{ok:true,syn:true}};
   if(S.shield&&list.some(x=>bare(x)===bare(t))){{S.shield=0;return{{ok:true,sh:true}}}}
   return{{ok:false}};
 }}
@@ -582,8 +680,8 @@ function submit(){{
   if(mode!=="ask")return;
   const v=norm($("a").value);if(!v){{$("msg").textContent="Type an answer first.";return}}
   const r=check(v),right=cur.s?"“"+cur.s+"” = "+cur.en:cur.a[0];
-  if(r.ok){{if(weak[cur.id])weak[cur.id]--;xp+=10}}else weak[cur.id]=(weak[cur.id]||0)+1;
-  const extra=r.sh?" Shield used, mind the accent: "+right:cur.s?" "+right:"";
+  if(r.ok){{if(weak[cur.id])weak[cur.id]--;xp+=10;if(move==="A")fightSolved[cur.id]=1}}else weak[cur.id]=(weak[cur.id]||0)+1;
+  const extra=r.sh?" Shield used, mind the accent: "+right:r.syn?" (card: "+right+")":cur.s?" "+right:"";
   if(move==="chest"){{
     save();if(r.ok){{S.lan++;S.hp=Math.min(MAX_HP,S.hp+1)}}hud();
     return pause(r.ok?"The chest opens! +1 lantern, +1 heart."+extra:"The chest stays shut. It means: "+right,()=>{{mode="walk";setBanterBtn("");say("Go east.");ui()}});
